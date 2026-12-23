@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我的应用</title>
+<meta name="theme-color" content="#1b1035">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📱</text></svg>">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#fff;min-height:100dvh;background:radial-gradient(120% 90% at 15% 0%,#7c3aed 0%,transparent 55%),radial-gradient(120% 90% at 90% 15%,#db2777 0%,transparent 50%),radial-gradient(140% 100% at 50% 110%,#0ea5e9 0%,transparent 55%),linear-gradient(160deg,#1b1035,#0b1026 70%);background-attachment:fixed;overflow-x:hidden}
+.phone{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 22px calc(env(safe-area-inset-bottom) + 28px);min-height:100dvh;display:flex;flex-direction:column}
+.statusbar{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;opacity:.95;padding:2px 6px}
+.statusbar .icons{letter-spacing:2px;font-size:12px}
+.clock{text-align:center;margin:44px 0 8px}
+.clock .time{font-size:76px;font-weight:200;letter-spacing:1px;line-height:1;text-shadow:0 4px 30px rgba(0,0,0,.35)}
+.clock .date{margin-top:10px;font-size:16px;opacity:.9}
+.greet{text-align:center;font-size:15px;opacity:.85;margin-bottom:40px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 14px}
+.app{background:none;border:0;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;font:inherit}
+.app .icon{width:64px;height:64px;border-radius:17px;display:grid;place-items:center;font-size:33px;box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .15s}
+.app:active .icon{transform:scale(.88)}
+.app .name{font-size:12.5px;text-shadow:0 1px 6px rgba(0,0,0,.6);white-space:nowrap}
+.dots{display:flex;justify-content:center;gap:7px;margin:34px 0 18px}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45)}
+.dots i.on{background:#fff}
+.dock{margin-top:auto;background:rgba(255,255,255,.18);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.22);border-radius:30px;padding:14px 10px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dock .app .name{display:none}
+.hint{text-align:center;font-size:12px;opacity:.65;margin-top:16px}
+#viewer{position:fixed;inset:0;background:#0b1026;display:none;flex-direction:column;z-index:10}
+#viewer.open{display:flex;animation:zoom .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes zoom{from{transform:scale(.86);opacity:0;border-radius:36px}to{transform:scale(1);opacity:1}}
+.bar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:rgba(20,16,45,.92);backdrop-filter:blur(16px)}
+.bar button,.bar a{color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:999px;padding:8px 16px;font-size:15px;cursor:pointer;text-decoration:none;font-family:inherit}
+.bar button:active,.bar a:active{background:rgba(255,255,255,.3)}
+.bar .title{flex:1;text-align:center;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frame-wrap{flex:1;position:relative;background:#fff}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.loading{position:absolute;inset:0;display:grid;place-items:center;background:#14102d;color:#fff;font-size:15px;z-index:1}
+.loading.hide{display:none}
+.spin{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:s 0.8s linear infinite;margin:0 auto 14px}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="statusbar"><span id="sb-time">--:--</span><span class="icons">📶 🛜 🔋</span></div>
+  <div class="clock"><div class="time" id="time">--:--</div><div class="date" id="date"></div></div>
+  <div class="greet" id="greet">你好 👋</div>
+  <div class="grid" id="grid"></div>
+  <div class="dots"><i class="on"></i><i></i></div>
+  <div class="dock" id="dock"></div>
+  <div class="hint">点图标在页内打开 · 点「返回」回桌面</div>
+</div>
+<div id="viewer">
+  <div class="bar">
+    <button id="back">‹ 返回</button>
+    <div class="title" id="vtitle"></div>
+    <a id="open-ext" href="#" target="_blank" rel="noopener">↗ 打开</a>
+  </div>
+  <div class="frame-wrap">
+    <div class="loading" id="loading"><div><div class="spin"></div>正在打开…</div></div>
+    <iframe id="frame" title="应用" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe>
+  </div>
+</div>
+<script>
+const APPS=[
+ {name:'万彩圣诞',icon:'🎄',bg:'linear-gradient(145deg,#16a34a,#065f46)',url:'https://huyue66666.github.io/grok/noel/'},
+ {name:'Kin OS',icon:'🤖',bg:'linear-gradient(145deg,#6366f1,#312e81)',url:'https://huyue66666.github.io/muse/kinos/'},
+ {name:'AETHERIA',icon:'🔮',bg:'linear-gradient(145deg,#a855f7,#581c87)',url:'https://huyue66666.github.io/muse/aetheria/'},
+ {name:'百炼聊天',icon:'💬',bg:'linear-gradient(145deg,#f97316,#c2410c)',url:'https://huyue66666.github.io/muse/chat/'},
+ {name:'密室游戏',icon:'🗝️',bg:'linear-gradient(145deg,#78716c,#292524)',url:'https://huyue66666.github.io/muse/escape-room/'},
+ {name:'卡丁车',icon:'🏎️',bg:'linear-gradient(145deg,#ef4444,#7f1d1d)',url:'https://huyue66666.github.io/muse/kart-racer/'}
+];
+const grid=document.getElementById('grid'),dock=document.getElementById('dock');
+function makeApp(a){const b=document.createElement('button');b.className='app';b.innerHTML='<span class="icon" style="background:'+a.bg+'">'+a.icon+'</span><span class="name">'+a.name+'</span>';b.onclick=()=>openApp(a);return b;}
+APPS.forEach(a=>grid.appendChild(makeApp(a)));
+APPS.slice(0,4).forEach(a=>dock.appendChild(makeApp(a)));
+const viewer=document.getElementById('viewer'),frame=document.getElementById('frame'),loading=document.getElementById('loading');
+function openApp(a){document.getElementById('vtitle').textContent=a.icon+' '+a.name;document.getElementById('open-ext').href=a.url;loading.classList.remove('hide');frame.src=a.url;viewer.classList.add('open');history.pushState({app:a.name},'', '#'+encodeURIComponent(a.name));}
+function closeApp(){viewer.classList.remove('open');frame.src='about:blank';if(location.hash)history.pushState({},'',location.pathname);}
+document.getElementById('back').onclick=()=>history.back();
+window.addEventListener('popstate',()=>{if(viewer.classList.contains('open'))closeApp();});
+frame.onload=()=>loading.classList.add('hide');
+function tick(){const d=new Date(),p=n=>String(n).padStart(2,'0'),t=p(d.getHours())+':'+p(d.getMinutes());document.getElementById('time').textContent=t;document.getElementById('sb-time').textContent=t;const w='日一二三四五六'[d.getDay()];document.getElementById('date').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日 星期'+w;const h=d.getHours();document.getElementById('greet').textContent=(h<6?'夜深了 🌙':h<12?'早上好 ☀️':h<14?'中午好 🍜':h<18?'下午好 🌤️':'晚上好 🌆')+'，想玩点什么？';}
+tick();setInterval(tick,10000);
+const start=APPS.find(a=>'#'+encodeURIComponent(a.name)===location.hash);if(start)openApp(start);
+</script>
+</body>
+</html>
