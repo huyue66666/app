@@ -70,7 +70,7 @@ const APPS=[
  {name:'AETHERIA',icon:'🔮',bg:'linear-gradient(145deg,#a855f7,#581c87)',url:'https://huyue66666.github.io/muse/aetheria/'},
  {name:'百炼聊天',icon:'💬',bg:'linear-gradient(145deg,#f97316,#c2410c)',url:'https://huyue66666.github.io/muse/chat/'},
  {name:'密室游戏',icon:'🗝️',bg:'linear-gradient(145deg,#78716c,#292524)',url:'https://huyue66666.github.io/muse/escape-room/'},
- {name:'卡丁车',icon:'🏎️',bg:'linear-gradient(145deg,#ef4444,#7f1d1d)',url:'https://huyue66666.github.io/muse/kart-racer/'}
+ {name:'卡丁车',icon:'🏎️',bg:'linear-gradient(145deg,#ef4444,#7f1d1d)',url:'https://huyue66666.github.io/muse/kart-racer/'},{name:'四时山水',icon:'🏔️',bg:'linear-gradient(145deg,#a8c5b8,#3d6b5e)',url:'https://huyue66666.github.io/muse/shuimo/'},{name:'拾星图',icon:'✨',bg:'linear-gradient(145deg,#2b3a67,#7a6cc9)',url:'https://huyue66666.github.io/muse/star-atlas/'},{name:'回声匣',icon:'🎵',bg:'linear-gradient(145deg,#c98a5a,#6b3a4a)',url:'https://huyue66666.github.io/muse/vinyl/'},{name:'流光万花镜',icon:'🔮',bg:'linear-gradient(145deg,#9b5de5,#f15bb5)',url:'https://huyue66666.github.io/muse/kaleidoscope/'}
 ];
 const grid=document.getElementById('grid'),dock=document.getElementById('dock');
 function makeApp(a){const b=document.createElement('button');b.className='app';b.innerHTML='<span class="icon" style="background:'+a.bg+'">'+a.icon+'</span><span class="name">'+a.name+'</span>';b.onclick=()=>openApp(a);return b;}
